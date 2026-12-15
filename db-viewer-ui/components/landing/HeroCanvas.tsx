@@ -2,9 +2,10 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Database, FileCode2, RotateCcw, MousePointer2 } from 'lucide-react';
+import { FileCode2, RotateCcw, MousePointer2 } from 'lucide-react';
 import { DemoRelationship, DemoTable } from './DemoCanvas';
 import { HeroDiagram } from './HeroDiagram';
+import { LogoMark } from '@/components/ui/LogoMark';
 
 /**
  * The hero: a .sql file becoming a diagram, then handing you the diagram.
@@ -159,7 +160,7 @@ export const HeroCanvas = () => {
             <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-glow-lg">
                 <div className="flex h-10 items-center gap-1.5 border-b border-line bg-surface px-3">
                     <span className="brand-gradient flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px]">
-                        <Database size={11} className="text-white" />
+                        <LogoMark size={11} className="text-white" />
                     </span>
                     <span className="select-none text-ink-300" aria-hidden="true">/</span>
                     <FileCode2 size={12} className="shrink-0 text-ink-400" />

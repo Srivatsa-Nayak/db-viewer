@@ -13,6 +13,7 @@ import { OrthogonalEdge } from "@/components/canvas/OrthogonalEdge";
 import GroupBox from "@/components/canvas/GroupBox";
 import { CanvasGroup } from "@/types";
 import { errorMessage } from '@/services/errors';
+import { LogoMark } from '@/components/ui/LogoMark';
 
 /**
  * Read-only view of a shared file.
@@ -280,7 +281,7 @@ export default function SharedFilePage({ params }: { params: Promise<{ token: st
                 <div className="flex items-center gap-2 min-w-0">
                     <Link href="/" title="SQL Visualizer"
                           className="w-6 h-6 brand-gradient rounded-md flex items-center justify-center shrink-0 ml-1.5">
-                        <Database size={14} className="text-white" />
+                        <LogoMark size={14} className="text-white" />
                     </Link>
                     <span className="text-ink-300 select-none" aria-hidden="true">/</span>
                     <div className="min-w-0 flex items-baseline gap-2">

@@ -35,15 +35,20 @@ export default function OpengraphImage() {
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
             <svg width="64" height="64" viewBox="0 0 64 64">
               <rect width="64" height="64" rx="14" fill="#2563eb" />
-              <path d="M11 14A21 6.5 0 0 1 53 14L53 26A21 6.5 0 0 1 11 26Z" fill="#fff" />
-              <path d="M11 28.6A21 6.5 0 0 0 53 28.6L53 38A21 6.5 0 0 1 11 38Z" fill="#fff" />
-              <path d="M11 40.6A21 6.5 0 0 0 53 40.6L53 50A21 6.5 0 0 1 11 50Z" fill="#fff" />
+              <g fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 32H52" />
+                <path d="M19 22V42" />
+                <path d="M26 22V42" />
+                <path d="M38 32L52 21" />
+                <path d="M38 32L52 43" />
+              </g>
             </svg>
             <span style={{ fontSize: 34, fontWeight: 700, color: "#0f172a" }}>SQL Visualizer</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", marginTop: 56, fontSize: 64, fontWeight: 800, lineHeight: 1.08, color: "#0f172a" }}>
-            <span>See your database,</span>
-            <span style={{ color: "#2563eb" }}>not just your SQL</span>
+            <span>Turn a .sql file</span>
+            <span>into a diagram</span>
+            <span>you can edit.</span>
           </div>
           <span style={{ marginTop: 32, fontSize: 28, lineHeight: 1.4, color: "#475569" }}>
             Drop in a .csv or .sql file and get a live, editable entity-relationship diagram.

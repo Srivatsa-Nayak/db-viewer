@@ -3,12 +3,13 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-    Upload, FileText, Trash2, Database, HelpCircle, Download,
+    Upload, FileText, Trash2, HelpCircle, Download,
     ChevronDown, Files, Share2, LogIn, LogOut, User, Plus, Lock, Settings, ClipboardPaste, History,
 } from 'lucide-react';
 import { AuthUser } from '@/services/api';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useDismissable } from '@/components/ui/useDismissable';
+import { LogoMark } from '@/components/ui/LogoMark';
 
 interface HeaderProps {
     onUpload: (file: File) => void;
@@ -96,7 +97,7 @@ export const Header = ({
                 <Link href="/" title="Back to the home page"
                       className="flex items-center gap-2 shrink-0 h-8 px-1.5 rounded-md hover:bg-ink-100 transition-colors">
                     <span className="w-6 h-6 brand-gradient rounded-md flex items-center justify-center">
-                        <Database size={14} className="text-white" />
+                        <LogoMark size={14} className="text-white" />
                     </span>
                     <span className="text-ink-900 font-semibold text-sm tracking-tight hidden md:block">
                         SQL Visualizer

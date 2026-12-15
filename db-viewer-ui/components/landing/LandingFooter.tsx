@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Database, Github } from 'lucide-react';
+import { Github } from 'lucide-react';
 import { API_URL, dbService } from '@/services/api';
+import { LogoMark } from '@/components/ui/LogoMark';
 
 /**
  * The landing page's footer, laid out as the title block of a drawing sheet.
@@ -83,7 +84,7 @@ export const LandingFooter = () => {
                     <div>
                         <Link href="/" className="inline-flex items-center gap-2.5">
                             <span className="brand-gradient flex h-9 w-9 items-center justify-center rounded-lg">
-                                <Database size={18} className="text-white" />
+                                <LogoMark size={18} className="text-white" />
                             </span>
                             <span className="font-heading text-lg font-bold text-ink-900">SQL Visualizer</span>
                         </Link>
