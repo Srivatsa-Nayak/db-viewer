@@ -22,20 +22,12 @@ import { ENGINES } from './DatabaseLogos';
 export const EngineBanner = () => (
     <Reveal className="mt-14">
         <div className="surface-card relative overflow-hidden rounded-2xl border p-6 sm:p-8">
-            <span
-                aria-hidden
-                className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-brand-400/15 blur-3xl"
-            />
-
             <div className="relative">
                 <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200/70 bg-surface px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
-                            <ArrowLeftRight size={11} /> Both directions
-                        </span>
-                        <h3 className="mt-3 text-2xl font-bold tracking-tight text-ink-900">
-                            Bring a dump from any of these.{' '}
-                            <span className="brand-text-gradient">Take one back to any of them.</span>
+                        <h3 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-ink-900">
+                            <ArrowLeftRight size={20} className="shrink-0 text-brand-600" aria-hidden />
+                            Bring a dump from any of these. Take one back to any of them.
                         </h3>
                         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-600">
                             The dialect is detected from the file itself — you never pick it. On the

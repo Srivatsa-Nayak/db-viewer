@@ -5,7 +5,7 @@ import {
     Table2, Share2, Loader2, AlertCircle, ArrowRight, Eye, Star, Network,
 } from 'lucide-react';
 import { dbService, SchemaTemplate } from '@/services/api';
-import { CountUp, Reveal } from './Reveal';
+import { Reveal } from './Reveal';
 import { TemplateDiagram } from './TemplateDiagram';
 import { Modal, GhostButton, PrimaryButton } from '@/components/ui/Modal';
 
@@ -81,47 +81,35 @@ export const TemplatesSection = ({ onUse }: TemplatesSectionProps) => {
     };
 
     return (
-        <section id="templates" className="section-wash-tinted scroll-mt-28 overflow-hidden py-20 sm:py-28 border-y border-[var(--surface-line)]">
+        <section id="templates" className="scroll-mt-28 overflow-hidden border-t border-line bg-surface py-20 sm:py-28">
             <div className="mx-auto max-w-6xl px-6">
 
-                <Reveal className="text-center max-w-2xl mx-auto mb-12">
-                    <span className="inline-block px-3 py-1 rounded-full border border-brand-200/70 bg-surface text-brand-700 text-xs font-semibold tracking-wide uppercase mb-4 shadow-sm">
-                        Templates
-                    </span>
-                    <h2 className="text-3xl sm:text-4xl font-bold text-ink-900 tracking-tight">
-                        Start from <span className="brand-text-gradient">a real schema</span>
+                <Reveal className="mb-10 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-14">
+                    <h2 className="font-heading text-3xl font-bold leading-[1.08] text-ink-900 sm:text-[2.6rem]">
+                        Start from a real schema.
                     </h2>
-                    <p className="mt-4 text-ink-600 leading-relaxed">
-                        Each template creates its tables, foreign keys and a few sample rows, so you
-                        get a diagram with something in it from the first second. Pick one and edit
-                        it into whatever you actually need.
-                    </p>
-
-                    {/* Real figures from the catalogue, counted up on scroll - so the section
-                        states its own size rather than making a vague claim about it. */}
-                    {!isLoading && !error && templates.length > 0 && (
-                        <div className="mt-8 flex items-center justify-center gap-8 sm:gap-12">
-                            {[
-                                { value: templates.length, label: 'templates' },
-                                { value: templates.reduce((n, t) => n + t.tableCount, 0), label: 'tables' },
-                                { value: templates.reduce((n, t) => n + t.relationshipCount, 0), label: 'relationships' },
-                            ].map(stat => (
-                                <div key={stat.label} className="text-center">
-                                    <div className="brand-text-gradient text-2xl sm:text-3xl font-bold tabular-nums">
-                                        <CountUp to={stat.value} />
-                                    </div>
-                                    <div className="mt-0.5 text-xs uppercase tracking-wide text-ink-400">
-                                        {stat.label}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
+                    <div className="lg:pb-1">
+                        <p className="max-w-md leading-relaxed text-ink-600">
+                            Each template creates its tables, foreign keys and a few sample rows, so
+                            the diagram has something in it from the first second. Pick one and edit
+                            it into whatever you actually need.
+                        </p>
+                        {/* Real figures from the catalogue, so the section states its own size
+                            rather than making a vague claim about it. A sentence, not a row of big
+                            numbers: they are context, not the point. */}
+                        {!isLoading && !error && templates.length > 0 && (
+                            <p className="mt-3 text-sm text-ink-500">
+                                {templates.length} templates, with{' '}
+                                {templates.reduce((n, t) => n + t.tableCount, 0)} tables and{' '}
+                                {templates.reduce((n, t) => n + t.relationshipCount, 0)} relationships between them.
+                            </p>
+                        )}
+                    </div>
                 </Reveal>
 
                 {/* Category filter */}
                 {categories.length > 0 && (
-                    <div className="flex flex-wrap justify-center gap-2 mb-10">
+                    <div className="flex flex-wrap gap-2 mb-8">
                         {[ALL, ...categories].map(category => (
                             <button
                                 key={category}
@@ -185,7 +173,7 @@ export const TemplatesSection = ({ onUse }: TemplatesSectionProps) => {
                                     </h3>
                                     {template.featured && (
                                         <span
-                                            className="flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-semibold uppercase tracking-wide"
+                                            className="flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10.5px] font-semibold"
                                             title="A good place to start"
                                         >
                                             <Star size={9} className="fill-amber-500 text-amber-500" />

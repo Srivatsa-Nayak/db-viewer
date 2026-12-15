@@ -150,21 +150,17 @@ export const FeaturesSection = () => {
     // silently, because the CSS is still there and still ignored. Nothing here overflows anyway;
     // the only decorative blur lives inside the engine banner, which clips itself.
     return (
-        <section id="features" className="section-wash scroll-mt-28 py-20 sm:py-28">
+        <section id="features" className="scroll-mt-28 bg-[var(--surface-tint)] py-20 sm:py-28">
             <div className="mx-auto max-w-6xl px-6">
 
-                <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-                    <span className="mb-4 inline-block rounded-full border border-brand-200/70 bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 shadow-sm">
-                        Features
-                    </span>
-                    <h2 className="text-3xl font-bold tracking-tight text-ink-900 sm:text-4xl">
-                        Everything happens against{' '}
-                        <span className="brand-text-gradient">a real database</span>
+                <Reveal className="mb-12 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-14">
+                    <h2 className="font-heading text-3xl font-bold leading-[1.08] text-ink-900 sm:text-[2.6rem]">
+                        Every edit is executed SQL.
                     </h2>
-                    <p className="mt-4 leading-relaxed text-ink-600">
+                    <p className="max-w-md leading-relaxed text-ink-600 lg:pb-1">
                         This is not a drawing tool. Your file is an actual database, the diagram is
-                        read back from its live metadata, and every edit you make is executed SQL.
-                        Hover a feature to watch it happen.
+                        read back from its live metadata, and every change runs against it. Hover a
+                        feature to watch it happen.
                     </p>
                 </Reveal>
 

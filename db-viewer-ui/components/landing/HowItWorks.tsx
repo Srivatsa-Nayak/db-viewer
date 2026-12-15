@@ -1,118 +1,67 @@
 "use client";
 
 import React from 'react';
-import { FileCode2, Table2, Network, ChevronRight } from 'lucide-react';
-import { Reveal, useInView } from './Reveal';
-import { EditorMockup } from './EditorMockup';
+import { Reveal } from './Reveal';
 
 /**
- * The import pipeline, ending in the editor at full size.
+ * The import pipeline, as the three things that actually happen to a file.
  *
- * The three steps run across the top as a numbered row, which leaves the whole width for the
- * result — the point of the section is the diagram, so it gets the space. The mockup only
- * starts assembling once the section is actually in view, so the animation is not already
- * over by the time anyone scrolls to it.
+ * Numbered because it is a genuine sequence: each step needs the one before it. The steps sit on
+ * one line joined like a relationship on the canvas — a key on the left of each, a line between —
+ * which says "this leads to that" in the diagram's own vocabulary rather than with chevrons.
+ *
+ * There is no picture here any more. The hero is the editor, live, a scroll above; a second,
+ * larger still of the same editor directly beneath it said nothing the first had not.
  */
 
 const STEPS = [
     {
-        icon: FileCode2,
         title: 'Drop in your file',
-        body: 'A .csv or a .sql dump — phpMyAdmin exports included, keys and all.',
+        body: 'A .csv, a .dbml or a .sql dump, phpMyAdmin exports included. Nothing is created until you have seen what would be.',
     },
     {
-        icon: Table2,
         title: 'Tables are created for real',
-        body: 'Every statement runs against a real database. Types come from the schema, not a guess.',
+        body: 'Every statement runs against a private database of its own. Types come from the schema, and you can correct any guess first.',
     },
     {
-        icon: Network,
         title: 'Relationships are read back',
-        body: 'Foreign keys are queried from live metadata and drawn. What you see is what is there.',
+        body: 'Foreign keys are queried from the live database and drawn as lines between columns. What you see is what is there.',
     },
 ];
 
-export const HowItWorks = () => {
-    const { ref, isInView } = useInView({ threshold: 0.08 });
-
-    return (
-        <section className="section-wash-tinted overflow-hidden border-y border-[var(--surface-line)] py-20 sm:py-28">
-            <div className="mx-auto max-w-6xl px-6">
-
-                <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-                    <span className="mb-4 inline-block rounded-full border border-brand-200/70 bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 shadow-sm">
-                        How it works
-                    </span>
-                    <h2 className="text-3xl font-bold tracking-tight text-ink-900 sm:text-4xl">
-                        From a file to a diagram,{' '}
-                        <span className="brand-text-gradient">in one step</span>
-                    </h2>
-                    <p className="mt-4 leading-relaxed text-ink-600">
-                        There is no import wizard and no mapping screen. Your file becomes a database,
-                        and the diagram is read back out of it.
-                    </p>
-                </Reveal>
-
-                {/* Steps, as a row across the top. The chevrons are their own grid items, so
-                    nothing has to be positioned into the gap by hand. */}
-                <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-stretch">
-                    {STEPS.map((step, i) => {
-                        const Icon = step.icon;
-                        return (
-                            <React.Fragment key={step.title}>
-                                <Reveal
-                                    delay={i * 90}
-                                    className="surface-card group relative flex-1 overflow-hidden rounded-xl border p-5"
-                                >
-                                    {/* The step number, set large and faint behind the content. */}
-                                    <span
-                                        aria-hidden
-                                        className="pointer-events-none absolute -right-2 -top-3 text-[64px] font-bold leading-none text-brand-600/[0.06]"
-                                    >
-                                        {i + 1}
-                                    </span>
-
-                                    <div className="relative">
-                                        <div className="mb-3 flex items-center gap-3">
-                                            <span className="brand-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
-                                                <Icon size={18} />
-                                            </span>
-                                            <span className="text-[11px] font-bold uppercase tracking-widest text-brand-500">
-                                                Step {i + 1}
-                                            </span>
-                                        </div>
-                                        <h3 className="font-semibold text-ink-900">{step.title}</h3>
-                                        <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{step.body}</p>
-                                    </div>
-                                </Reveal>
-
-                                {i < STEPS.length - 1 && (
-                                    <div aria-hidden className="hidden shrink-0 items-center sm:flex">
-                                        <ChevronRight size={18} className="text-brand-300" />
-                                    </div>
-                                )}
-                            </React.Fragment>
-                        );
-                    })}
-                </div>
-
-                {/* The result, at full width */}
-                <div ref={ref as React.Ref<HTMLDivElement>} className="relative">
-                    {/* A coloured bloom behind the frame, so it sits in light rather than on a flat panel. */}
-                    <div
-                        aria-hidden
-                        className="pointer-events-none absolute -inset-x-8 -inset-y-6 rounded-[2rem] bg-gradient-to-tr from-brand-500/12 via-indigo-500/10 to-sky-400/12 blur-2xl"
-                    />
-                    <div className="shadow-glow-lg relative overflow-hidden rounded-2xl ring-1 ring-[var(--surface-line)]">
-                        {/* `playing` gates the CSS animations until the frame is on screen. */}
-                        <EditorMockup playing={isInView} />
-                    </div>
-                </div>
-
-                <p className="mt-6 text-center text-sm text-ink-500">
-                    Eight tables and every foreign key between them — read from the database, not drawn by hand.
+export const HowItWorks = () => (
+    <section className="border-b border-line bg-surface py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-6">
+            <Reveal className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-14">
+                <h2 className="font-heading text-3xl font-bold leading-[1.08] text-ink-900 sm:text-[2.6rem]">
+                    No import wizard, no mapping screen.
+                </h2>
+                <p className="max-w-md leading-relaxed text-ink-600 lg:pb-1">
+                    Your file becomes a database, and the diagram is read back out of it. That is the
+                    whole pipeline.
                 </p>
-            </div>
-        </section>
-    );
-};
+            </Reveal>
+
+            <Reveal delay={80}>
+                <ol className="relative mt-14 grid gap-10 sm:grid-cols-3 sm:gap-8">
+                    {/* The relationship line the steps hang from, from the first number to the
+                        last: two column widths plus the two 2rem gaps. Desktop only: stacked
+                        steps are already a sequence by their order. */}
+                    <span
+                        aria-hidden
+                        className="absolute left-[14px] top-[14px] hidden h-px w-[calc((100%-4rem)*2/3+4rem)] bg-edge sm:block"
+                    />
+                    {STEPS.map((step, i) => (
+                        <li key={step.title} className="relative">
+                            <span className="relative flex h-7 w-7 items-center justify-center rounded-md border border-line bg-surface font-mono text-xs font-semibold text-brand-700 shadow-glow-sm">
+                                {i + 1}
+                            </span>
+                            <h3 className="mt-5 font-semibold text-ink-900">{step.title}</h3>
+                            <p className="mt-2 text-sm leading-relaxed text-ink-500">{step.body}</p>
+                        </li>
+                    ))}
+                </ol>
+            </Reveal>
+        </div>
+    </section>
+);

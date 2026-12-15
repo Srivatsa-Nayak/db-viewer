@@ -122,6 +122,8 @@
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* Landing-page headlines only. See `.font-heading` below for the width it is set at. */
+  --font-heading: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -458,20 +460,6 @@ body[data-dialog-open="true"] {
     animation: caretBlink 1.05s step-end infinite;
   }
 
-  /* The big editor mockup assembles itself, like the hero. */
-  .mock-card {
-    opacity: 0;
-    animation: popIn 640ms cubic-bezier(.16, .84, .44, 1) both;
-  }
-  .mock-edge {
-    stroke-dasharray: var(--dash, 400);
-    animation: drawLine 1000ms cubic-bezier(.16, .84, .44, 1) both;
-  }
-  .mock-chrome {
-    opacity: 0;
-    animation: fadeIn 500ms ease-out both;
-  }
-
   /* A lift with a coloured glow, for feature and template cards. */
   .lift-card:hover {
     transform: translateY(-6px);
@@ -782,6 +770,40 @@ body[data-dialog-open="true"] {
     radial-gradient(44rem 26rem at 6% 105%, rgba(99, 102, 241, 0.10), transparent 60%);
 }
 
+/* The headline face, set expanded. Tailwind's `font-heading` utility supplies the family from the
+   token; the width and tracking live here so a heading cannot be given the family without them.
+   Tight tracking because an expanded face set large otherwise reads as letter-spaced. */
+.font-heading {
+  font-stretch: 116%;
+  letter-spacing: -0.035em;
+  font-feature-settings: normal;
+}
+
+/* The ground the landing page is drawn on: the editor's own canvas, dot grid and all, fading out
+   towards the bottom so the section below starts on plain surface. One utility rather than an
+   inline style per section, so the hero and the closing section are the same sheet. The dots are a
+   background image rather than an SVG because there is nothing here to pan. */
+.drafting-ground {
+  position: relative;
+  background-color: var(--color-canvas);
+  isolation: isolate;
+}
+.drafting-ground::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--color-canvas-dot) 1.1px, transparent 1.1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+}
+/* The same dots, unfaded, behind the editor's start screen. */
+.empty-canvas-dots {
+  background-image: radial-gradient(var(--color-canvas-dot) 1.1px, transparent 1.1px);
+  background-size: 22px 22px;
+}
 /* Cards: a barely-there vertical gradient stops them reading as flat paper. */
 .surface-card {
   background-image: linear-gradient(180deg, var(--color-surface) 0%, var(--surface-tint) 100%);
