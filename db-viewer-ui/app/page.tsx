@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-    ArrowRight, Database, Github, Mail, Upload, LayoutTemplate, KeyRound, Lock, Trash2,
+    ArrowRight, Upload, LayoutTemplate, KeyRound, Lock, Trash2,
 } from "lucide-react";
 
 import dynamic from "next/dynamic";
@@ -15,6 +15,7 @@ import { HowItWorks } from "@/components/landing/HowItWorks";
 import { FeaturesSection } from "@/components/landing/FeaturesSection";
 import { TemplatesSection } from "@/components/landing/TemplatesSection";
 import { Reveal } from "@/components/landing/Reveal";
+import { LandingFooter } from "@/components/landing/LandingFooter";
 import { Notice } from "@/components/modal/NoticeModal";
 import {
     authService, dbService, setActiveWorkspace, AuthUser, SchemaTemplate,
@@ -251,57 +252,7 @@ export default function LandingPage() {
                 </Reveal>
             </section>
 
-            {/* ── Footer ───────────────────────────────────────────────────────── */}
-            <footer className="border-t border-line bg-surface">
-                <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))]">
-                    <div>
-                        <div className="flex items-center gap-2.5">
-                            <span className="brand-gradient flex h-8 w-8 items-center justify-center rounded-lg">
-                                <Database size={16} className="text-white" />
-                            </span>
-                            <span className="text-sm font-semibold text-ink-900">SQL Visualizer</span>
-                        </div>
-                        <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-500">
-                            Schema diagrams read from a real database, for MySQL, MariaDB,
-                            PostgreSQL and SQL Server dumps.
-                        </p>
-                    </div>
-
-                    <nav aria-label="Product">
-                        <p className="text-sm font-semibold text-ink-900">Product</p>
-                        <ul className="mt-3 space-y-2 text-sm text-ink-500">
-                            <li><Link href="/app" className="transition-colors hover:text-ink-900">Editor</Link></li>
-                            <li><a href="#features" className="transition-colors hover:text-ink-900">Features</a></li>
-                            <li><a href="#templates" className="transition-colors hover:text-ink-900">Templates</a></li>
-                        </ul>
-                    </nav>
-
-                    <nav aria-label="Resources">
-                        <p className="text-sm font-semibold text-ink-900">Resources</p>
-                        <ul className="mt-3 space-y-2 text-sm text-ink-500">
-                            <li><Link href="/docs" className="transition-colors hover:text-ink-900">Docs</Link></li>
-                            <li>
-                                <a
-                                    href="https://github.com/Srivatsa-Nayak"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 transition-colors hover:text-ink-900"
-                                >
-                                    <Github size={14} /> GitHub
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="mailto:nayaksrivatsa15@gmail.com"
-                                    className="inline-flex items-center gap-1.5 transition-colors hover:text-ink-900"
-                                >
-                                    <Mail size={14} /> Contact
-                                </a>
-                            </li>
-                        </ul>
-                    </nav>
-                </div>
-            </footer>
+            <LandingFooter />
 
             {isAuthOpen && (
                 <AuthModal
