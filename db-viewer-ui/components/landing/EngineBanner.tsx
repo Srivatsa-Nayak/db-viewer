@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowLeftRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Reveal } from './Reveal';
 import { ENGINES } from './DatabaseLogos';
 
@@ -12,7 +12,8 @@ import { ENGINES } from './DatabaseLogos';
  * A developer evaluating a schema tool scans for their own engine's mark before reading a word
  * of copy, and not finding it is a reason to leave rather than a reason to look harder. So the
  * four engines get a banner of their own with their actual marks on it, rather than a line in a
- * feature card saying "multi-dialect support".
+ * feature card saying "multi-dialect support". Marks and names only: the per-engine detail lives
+ * in the docs' support matrix, one link away, where it can be complete.
  *
  * The claim is deliberately two-directional, because that is what is actually implemented: a
  * dump written for any of these is detected and translated on the way in, and an export is
@@ -21,64 +22,37 @@ import { ENGINES } from './DatabaseLogos';
  */
 export const EngineBanner = () => (
     <Reveal className="mt-14">
-        <div className="surface-card relative overflow-hidden rounded-2xl border p-6 sm:p-8">
-            <div className="relative">
-                <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h3 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-ink-900">
-                            <ArrowLeftRight size={20} className="shrink-0 text-brand-600" aria-hidden />
-                            Bring a dump from any of these. Take one back to any of them.
-                        </h3>
-                        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-600">
-                            The dialect is detected from the file itself — you never pick it. On the
-                            way out you do: the script is rebuilt in that engine&apos;s own syntax,
-                            because <code className="rounded bg-ink-100 px-1 py-0.5 font-mono text-[0.85em] text-ink-700">SERIAL</code>,{' '}
-                            <code className="rounded bg-ink-100 px-1 py-0.5 font-mono text-[0.85em] text-ink-700">IDENTITY(1,1)</code>,{' '}
-                            <code className="rounded bg-ink-100 px-1 py-0.5 font-mono text-[0.85em] text-ink-700">AUTO_INCREMENT</code> and{' '}
-                            <code className="rounded bg-ink-100 px-1 py-0.5 font-mono text-[0.85em] text-ink-700">AUTOINCREMENT</code>{' '}
-                            are four spellings of one idea and no engine accepts another&apos;s.
-                        </p>
-                    </div>
-                </div>
-
-                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {ENGINES.map(({ id, name, colour, note, Logo }) => (
-                        <li
-                            key={id}
-                            className="group flex flex-col gap-3 rounded-xl border border-[var(--surface-line)] bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-glow-md"
-                        >
-                            <span className="flex items-center gap-2.5">
-                                {/* The mark keeps its own brand colour — a monochrome row of logos
-                                    is harder to scan, and recognition is the entire job here. */}
-                                <span
-                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-                                    style={{ backgroundColor: `${colour}1f`, color: colour }}
-                                >
-                                    <Logo className="h-5 w-5" />
-                                </span>
-                                <span className="min-w-0">
-                                    <span className="block truncate font-semibold text-ink-900">{name}</span>
-                                    <span className="block text-[11px] font-medium text-emerald-600">
-                                        import · export
-                                    </span>
-                                </span>
-                            </span>
-                            <span className="text-[12.5px] leading-snug text-ink-500">{note}</span>
-                        </li>
-                    ))}
-                </ul>
-
-                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                    <span className="text-ink-500">
-                        SQLite and portable ANSI SQL are export targets too.
-                    </span>
+        <div className="surface-card rounded-2xl border px-6 py-7 sm:px-8">
+            <div className="flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+                <div className="max-w-lg">
+                    <h3 className="text-xl font-bold tracking-tight text-ink-900">
+                        Import from and export to the engine you use.
+                    </h3>
                     <Link
                         href="/docs#dialects"
-                        className="inline-flex items-center gap-1.5 font-semibold text-brand-700 transition-colors hover:text-brand-600"
+                        className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 transition-colors hover:text-brand-600"
                     >
                         See exactly what is supported <ArrowRight size={14} />
                     </Link>
                 </div>
+
+                {/* The marks do the talking: an engineer scans for their own logo before reading
+                    a word. Each keeps its brand colour, because recognition is the whole job, and
+                    keeps its name as a caption — the SQL Server mark is drawn by hand (see
+                    DatabaseLogos) and would be anonymous without one. */}
+                <ul className="grid grid-cols-2 gap-x-6 gap-y-6 xs:grid-cols-4 lg:gap-x-10">
+                    {ENGINES.map(({ id, name, colour, Logo }) => (
+                        <li key={id} className="flex flex-col items-center gap-2">
+                            <span
+                                className="flex h-14 w-14 items-center justify-center rounded-xl"
+                                style={{ backgroundColor: `${colour}1a`, color: colour }}
+                            >
+                                <Logo className="h-8 w-8" />
+                            </span>
+                            <span className="text-xs font-medium text-ink-600">{name}</span>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </div>
     </Reveal>
