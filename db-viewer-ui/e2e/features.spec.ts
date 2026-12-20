@@ -19,7 +19,7 @@ const signIn = async (page: Page) => {
 
 const openExample = async (page: Page) => {
     await page.goto('/app');
-    await page.getByRole('button', { name: /Show me an example/ }).click();
+    await page.getByRole('button', { name: /The example store/ }).click();
     await expect(page.locator('.react-flow__node', { hasText: 'customers' }).first()).toBeVisible();
 };
 
@@ -135,7 +135,7 @@ test.describe('on a phone', () => {
     test('a file opens as a readable list of tables, with the diagram one tap away', async ({ page }) => {
         // Not openExample(): on a phone the file opens in the list, so there is no diagram to wait for.
         await page.goto('/app');
-        await page.getByRole('button', { name: /Show me an example/ }).click();
+        await page.getByRole('button', { name: /The example store/ }).click();
         await expect(page.getByRole('tab', { name: 'Tables', selected: true })).toBeVisible();
         await expect(page.getByRole('button', { name: /customers/ }).first()).toBeVisible();
 

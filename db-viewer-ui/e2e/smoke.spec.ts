@@ -22,7 +22,7 @@ const cspViolations = (page: Page) => {
 /** Opens the editor with the example loaded. */
 const openExample = async (page: Page) => {
     await page.goto('/app');
-    await page.getByRole('button', { name: /Show me an example/ }).click();
+    await page.getByRole('button', { name: /The example store/ }).click();
     const canvas = page.locator('.react-flow');
     await expect(canvas.locator('.react-flow__node', { hasText: 'customers' }).first()).toBeVisible();
     return canvas;
@@ -52,8 +52,9 @@ test('the landing page shows its headline and links to the editor', async ({ pag
     const violations = cspViolations(page);
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('See your database');
-    await expect(page.getByRole('link', { name: /Open the app/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Turn a .sql file into a diagram');
+    // The hero and the closing section both link to the editor; the hero's is the first.
+    await expect(page.getByRole('link', { name: 'Open the editor' }).first()).toBeVisible();
     expect(violations).toEqual([]);
 });
 

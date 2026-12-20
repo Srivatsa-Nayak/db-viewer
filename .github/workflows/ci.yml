@@ -60,7 +60,10 @@ jobs:
   # Also fails on any Content-Security-Policy report, which is how a policy change is checked
   # before it is enforced.
   e2e:
-    runs-on: ubuntu-latest
+    # Pinned, unlike the other jobs: ubuntu-latest moved to 26.04, which Playwright 1.56 cannot
+    # install Chromium on ("Playwright does not support chromium on ubuntu26.04-x64"). Move this
+    # back to ubuntu-latest together with a Playwright upgrade that supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
