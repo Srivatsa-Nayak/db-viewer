@@ -16,7 +16,7 @@ import { ActionToast } from '@/components/ui/ActionToast';
 import { Node, applyNodeChanges, NodeChange } from "reactflow";
 import {
     dbService, setActiveWorkspace, authService, isAuthRequired, isForeignWorkspace,
-    AuthUser, TableNote, WorkspaceSummary,
+    AuthUser, TableNote, WorkspaceSummary, SchemaTemplate,
 } from "@/services/api";
 import { clearSession, loadSession, saveSession } from "@/services/sessionStorage";
 import { history } from "@/services/history";
@@ -30,7 +30,7 @@ import { useAssistantPanel } from "@/hooks/useAssistantPanel";
 import { useNodeDragHistory } from "@/hooks/useNodeDragHistory";
 import { groupNodes, transformRelationshipsToEdges } from "@/services/schemaGraph";
 import { buildTableNodes, canvasMetaToState, type TableNodeHandlers } from "@/services/workspaceNodes";
-import { autoLayout } from "@/services/autoLayout";
+import { autoLayout, initialLayout } from "@/services/autoLayout";
 import { prepareImport, type PreparedImport } from "@/services/textImport";
 import { forgetAllHistory, forgetHistory } from "@/services/queryHistory";
 import { GHOST_MS, useTableGhosts } from "@/hooks/useTableGhosts";
@@ -113,6 +113,8 @@ export default function Home() {
     const showTableList = isPhone && phoneView === 'list';
     const [notes, setNotes] = useState<TableNote[]>([]);
     const [isLoadingExample, setLoadingExample] = useState(false);
+    /** The template the start screen is opening, so only its row shows the spinner. */
+    const [openingTemplateId, setOpeningTemplateId] = useState<string | null>(null);
 
     /**
      * The signed-in user, readable from callbacks that outlive the render that created them.
@@ -324,8 +326,13 @@ export default function Home() {
             setWorkspaces(prev => prev.map(w => {
                 if (w.id !== workspaceId) return w;
 
+                // An empty canvas being filled for the first time — the example loaded into a
+                // blank file, or a script run against one — is laid out like any first open.
+                const firstLayout = w.nodes.length === 0
+                    ? initialLayout(tables, response.relationships)
+                    : null;
                 const nodes: Node[] = buildTableNodes(tables, response.relationships, nodeHandlers(), {
-                    positionOf: name => w.nodes.find(n => n.id === name)?.position,
+                    positionOf: name => w.nodes.find(n => n.id === name)?.position ?? firstLayout?.[name],
                     openNotesOf: name => w.nodes.find(n => n.id === name)?.data?.openNotes ?? 0,
                 });
 
@@ -358,27 +365,34 @@ export default function Home() {
         savedPositions: Record<string, { x: number; y: number }> = {},
         decorations: Record<string, NodeDecoration> = {},
         groups: CanvasGroup[] = []
-    ): Workspace => ({
-        id,
-        name: fileName,
-        isImported,
-        // Restore the layout the user arranged; a table that did not exist when the session
-        // was saved goes on the default grid.
-        nodes: buildTableNodes(tables, relationships, nodeHandlers(), {
-            positionOf: name => savedPositions[name],
-        }),
-        edges: transformRelationshipsToEdges(relationships, tables),
-        relationships,
-        fileData: {
+    ): Workspace => {
+        // A file nobody has arranged yet opens tidied rather than on the default grid. One with
+        // a saved layout keeps it exactly, and a table added since goes on the grid as before.
+        const firstLayout = Object.keys(savedPositions).length === 0
+            ? initialLayout(tables, relationships)
+            : null;
+        return {
             id,
             name: fileName,
-            tables: tables.map(t => ({ name: t.name, columns: t.columns })),
-        },
-        decorations,
-        groups,
+            isImported,
+            // Restore the layout the user arranged; a table that did not exist when the session
+            // was saved goes on the default grid.
+            nodes: buildTableNodes(tables, relationships, nodeHandlers(), {
+                positionOf: name => savedPositions[name] ?? firstLayout?.[name],
+            }),
+            edges: transformRelationshipsToEdges(relationships, tables),
+            relationships,
+            fileData: {
+                id,
+                name: fileName,
+                tables: tables.map(t => ({ name: t.name, columns: t.columns })),
+            },
+            decorations,
+            groups,
+        };
     // nodeHandlers() reads only these, all stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }), [refreshActiveSchema, requestTableDelete, handleDownloadCsv, refreshNotes, handleColourChange]);
+    }, [refreshActiveSchema, requestTableDelete, handleDownloadCsv, refreshNotes, handleColourChange]);
 
     useEffect(() => {
         afterDropRef.current = async () => { await refreshActiveSchema(); refreshNotes(); };
@@ -703,6 +717,51 @@ export default function Home() {
     };
 
 
+
+    /**
+     * Opens a starter template as a new file, from the editor's start screen.
+     *
+     * The same three calls the landing page makes (apply, read, name), but the result is added
+     * to the open files directly rather than handed over through the stored session, because
+     * this page is already the editor.
+     *
+     * **Every call names its workspace explicitly**, and the client's global binding is not
+     * touched until the file is ready. On a cold backend this takes half a minute, and in that
+     * time the File menu, the explorer and signing in (which re-runs `restoreOpenFiles` and
+     * rebinds the client once per file) all stay usable. Bound globally, a request still in
+     * flight followed whichever of them moved the binding: the schema was read from another
+     * file and that file was renamed after the template. For the same reason the file is only
+     * appended if a restore has not listed it already, and a failure deletes the template's own
+     * half-made workspace — never the bound one.
+     */
+    const handleOpenTemplate = async (template: SchemaTemplate) => {
+        const workspaceId = newWorkspaceId();
+        const fileName = `${template.id}.sql`;
+        setOpeningTemplateId(template.id);
+        try {
+            await dbService.applyTemplate(template.id, workspaceId);
+            const [schema] = await Promise.all([
+                dbService.getSchemaOf(workspaceId),
+                dbService.setWorkspaceName(fileName, workspaceId),
+            ]);
+            const opened = transformSchemaToWorkspace(
+                schema.tables, schema.relationships, fileName, workspaceId, false
+            );
+            setWorkspaces(prev => prev.some(w => w.id === workspaceId)
+                ? prev.map(w => w.id === workspaceId ? opened : w)
+                : [...prev, opened]);
+            // Binds the client too, through the effect on the active id.
+            setActiveWorkspaceId(workspaceId);
+        } catch (err: unknown) {
+            await dbService.deleteWorkspace(workspaceId).catch(() => {});
+            setNotice({
+                isOpen: true, severity: 'error', title: 'Could not open that template',
+                message: errorMessage(err) || `"${template.name}" could not be created.`,
+            });
+        } finally {
+            setOpeningTemplateId(null);
+        }
+    };
 
     const confirmClear = async () => {
         const closingId = activeWorkspaceId;
@@ -1057,8 +1116,13 @@ export default function Home() {
                         <EmptyEditorState
                             isRestoring={isRestoring}
                             isLoadingExample={isLoadingExample}
+                            isUploading={isUploading}
+                            openingTemplateId={openingTemplateId}
                             onLoadExample={handleLoadExample}
                             onNewFile={() => setNewFileModalOpen(true)}
+                            onImportFile={handleFileChosen}
+                            onImportText={() => setImportTextOpen(true)}
+                            onOpenTemplate={handleOpenTemplate}
                         />
                     )}
                     {/* A sibling of the canvas, never a child of it: the visualiser should not

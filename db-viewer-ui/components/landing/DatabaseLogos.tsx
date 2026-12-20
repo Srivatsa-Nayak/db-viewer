@@ -22,8 +22,6 @@ export interface EngineMark {
     name: string;
     /** The engine's own brand colour, used at low opacity behind the mark. */
     colour: string;
-    /** What this app actually does with it, in a few words. */
-    note: string;
     Logo: React.ComponentType<{ className?: string }>;
 }
 
@@ -86,28 +84,24 @@ export const ENGINES: EngineMark[] = [
         id: 'postgres',
         name: 'PostgreSQL',
         colour: '#4169E1',
-        note: 'SERIAL keys, ALTER TABLE ONLY constraints and COPY blocks',
         Logo: PostgresLogo,
     },
     {
         id: 'mysql',
         name: 'MySQL',
         colour: '#4479A1',
-        note: 'phpMyAdmin and mysqldump files, AUTO_INCREMENT keys',
         Logo: MySqlLogo,
     },
     {
         id: 'sqlserver',
         name: 'SQL Server',
         colour: '#CC2927',
-        note: 'IDENTITY columns, [bracketed] names, GO batches',
         Logo: SqlServerLogo,
     },
     {
         id: 'mariadb',
         name: 'MariaDB',
         colour: '#C0765A',
-        note: 'Everything MySQL, plus its own dump header and options',
         Logo: MariaDbLogo,
     },
 ];

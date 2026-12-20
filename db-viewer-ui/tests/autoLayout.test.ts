@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autoLayout, crossings } from '@/services/autoLayout';
+import { autoLayout, crossings, initialLayout } from '@/services/autoLayout';
 import type { Relationship } from '@/types';
 
 const fk = (child: string, parent: string): Relationship =>
@@ -53,5 +53,29 @@ describe('autoLayout', () => {
         const [first, second] = [at.tall, at.short].sort((p, q) => p.y - q.y);
         const firstHeight = first === at.tall ? 400 : 80;
         expect(second.y - first.y).toBeGreaterThanOrEqual(firstHeight);
+    });
+});
+
+describe('initialLayout', () => {
+    const rel = (sourceTable: string, targetTable: string): Relationship => ({
+        sourceTable, sourceColumn: `${targetTable}_id`, targetTable, targetColumn: 'id',
+    } as Relationship);
+    const table = (name: string, columns = 3) => ({ name, columns: Array.from({ length: columns }) });
+
+    it('leaves a schema without relationships to the default grid', () => {
+        expect(initialLayout([table('a'), table('b')], [])).toBeNull();
+    });
+
+    it('places a referenced table to the left of the one referencing it', () => {
+        const layout = initialLayout([table('orders'), table('customers')], [rel('orders', 'customers')]);
+        expect(layout).not.toBeNull();
+        expect(layout!.customers.x).toBeLessThan(layout!.orders.x);
+    });
+
+    it('does not overlap tables stacked in one column', () => {
+        const tables = [table('parent'), table('a', 12), table('b', 12)];
+        const layout = initialLayout(tables, [rel('a', 'parent'), rel('b', 'parent')])!;
+        const [upper, lower] = [layout.a, layout.b].sort((p, q) => p.y - q.y);
+        expect(lower.y - upper.y).toBeGreaterThanOrEqual(64 + 12 * 26);
     });
 });

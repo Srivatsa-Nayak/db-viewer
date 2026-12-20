@@ -3,10 +3,11 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Database, Menu, X, Settings, ChevronDown, LogOut, User } from 'lucide-react';
+import { Menu, X, Settings, ChevronDown, LogOut, User } from 'lucide-react';
 import { AuthUser } from '@/services/api';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useDismissable } from '@/components/ui/useDismissable';
+import { LogoMark } from '@/components/ui/LogoMark';
 
 interface LandingNavProps {
     user: AuthUser | null;
@@ -105,7 +106,7 @@ export const LandingNav = ({ user, onLogin, onSignup, onSignOut, onEditProfile }
                     {/* Left: brand */}
                     <Link href="/" className="group flex min-w-0 flex-1 items-center justify-start gap-2.5 sm:gap-3">
                         <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl brand-gradient flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
-                            <Database size={20} className="text-white" />
+                            <LogoMark size={20} className="text-white" />
                         </span>
                         {/* The wordmark is the first thing to go on a narrow screen: the mark
                             alone still identifies the product, and three controls plus a menu

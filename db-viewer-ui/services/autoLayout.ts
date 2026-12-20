@@ -149,3 +149,32 @@ export const crossings = (positions: Record<string, Point>, relationships: Relat
     }
     return count;
 };
+
+/** The width a table card is drawn at (`TableNode`), and its height for a given column count. */
+const CARD_WIDTH = 265;
+const estimatedCardHeight = (columns: number) => 64 + columns * 26;
+
+/**
+ * Where a file's tables go the first time it is opened — on import, from a template, for the
+ * example — when nothing has been arranged yet.
+ *
+ * The default grid lists tables in the order the database does, so the first thing anyone saw of
+ * an imported schema was every foreign key crossing the canvas; Tidy layout fixed that, but only
+ * for someone who found the button. A first open now gets the tidy arrangement directly. Nothing
+ * has been drawn yet, so sizes are estimated from the column count — slightly generously, since
+ * an overestimate only widens a gap while an underestimate overlaps two cards.
+ *
+ * `null` when there is nothing to arrange by: without relationships the layered layout has no
+ * layers, and the default grid is already the right answer.
+ */
+export const initialLayout = (
+    tables: { name: string; columns: unknown[] }[],
+    relationships: Relationship[],
+): Record<string, Point> | null => {
+    if (tables.length < 2 || relationships.length === 0) return null;
+    const columnsOf = new Map(tables.map(t => [t.name, t.columns.length]));
+    return autoLayout(tables.map(t => t.name), relationships, name => ({
+        width: CARD_WIDTH,
+        height: estimatedCardHeight(columnsOf.get(name) ?? 4),
+    }));
+};

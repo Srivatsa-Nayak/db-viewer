@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-    Table2, Share2, Loader2, AlertCircle, ArrowRight, Eye, Star, Network,
-} from 'lucide-react';
+import { Loader2, AlertCircle, ArrowRight, Network } from 'lucide-react';
 import { dbService, SchemaTemplate } from '@/services/api';
-import { CountUp, Reveal } from './Reveal';
+import { Reveal } from './Reveal';
 import { TemplateDiagram } from './TemplateDiagram';
 import { Modal, GhostButton, PrimaryButton } from '@/components/ui/Modal';
 
@@ -15,6 +13,9 @@ interface TemplatesSectionProps {
 }
 
 const ALL = 'All';
+
+/** How many templates show before "Show all": two rows of three, enough to choose from. */
+const INITIAL_SHOWN = 6;
 
 /**
  * The template catalogue.
@@ -26,6 +27,8 @@ export const TemplatesSection = ({ onUse }: TemplatesSectionProps) => {
     const [templates, setTemplates] = useState<SchemaTemplate[]>([]);
     const [categories, setCategories] = useState<string[]>([]);
     const [activeCategory, setActiveCategory] = useState(ALL);
+    /** Only the unfiltered list is cut short; a category is already a short list. */
+    const [showAll, setShowAll] = useState(false);
     const [isLoading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -48,12 +51,14 @@ export const TemplatesSection = ({ onUse }: TemplatesSectionProps) => {
         return () => { cancelled = true; };
     }, []);
 
-    const visible = useMemo(
+    const filtered = useMemo(
         () => activeCategory === ALL
             ? templates
             : templates.filter(t => t.category === activeCategory),
         [templates, activeCategory]
     );
+    const isCut = activeCategory === ALL && !showAll && filtered.length > INITIAL_SHOWN;
+    const visible = isCut ? filtered.slice(0, INITIAL_SHOWN) : filtered;
 
     const handleUse = async (template: SchemaTemplate) => {
         setBusyId(template.id);
@@ -81,55 +86,31 @@ export const TemplatesSection = ({ onUse }: TemplatesSectionProps) => {
     };
 
     return (
-        <section id="templates" className="section-wash-tinted scroll-mt-28 overflow-hidden py-20 sm:py-28 border-y border-[var(--surface-line)]">
+        <section id="templates" className="scroll-mt-28 overflow-hidden border-t border-line bg-surface py-20 sm:py-28">
             <div className="mx-auto max-w-6xl px-6">
 
-                <Reveal className="text-center max-w-2xl mx-auto mb-12">
-                    <span className="inline-block px-3 py-1 rounded-full border border-brand-200/70 bg-surface text-brand-700 text-xs font-semibold tracking-wide uppercase mb-4 shadow-sm">
-                        Templates
-                    </span>
-                    <h2 className="text-3xl sm:text-4xl font-bold text-ink-900 tracking-tight">
-                        Start from <span className="brand-text-gradient">a real schema</span>
+                <Reveal className="mb-10 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-14">
+                    <h2 className="font-heading text-3xl font-bold leading-[1.08] text-ink-900 sm:text-[2.6rem]">
+                        Start from a real schema.
                     </h2>
-                    <p className="mt-4 text-ink-600 leading-relaxed">
-                        Each template creates its tables, foreign keys and a few sample rows, so you
-                        get a diagram with something in it from the first second. Pick one and edit
-                        it into whatever you actually need.
+                    <p className="max-w-md leading-relaxed text-ink-600 lg:pb-1">
+                        Each one creates its tables, keys and a few sample rows. Open one and edit it
+                        into what you need.
                     </p>
-
-                    {/* Real figures from the catalogue, counted up on scroll - so the section
-                        states its own size rather than making a vague claim about it. */}
-                    {!isLoading && !error && templates.length > 0 && (
-                        <div className="mt-8 flex items-center justify-center gap-8 sm:gap-12">
-                            {[
-                                { value: templates.length, label: 'templates' },
-                                { value: templates.reduce((n, t) => n + t.tableCount, 0), label: 'tables' },
-                                { value: templates.reduce((n, t) => n + t.relationshipCount, 0), label: 'relationships' },
-                            ].map(stat => (
-                                <div key={stat.label} className="text-center">
-                                    <div className="brand-text-gradient text-2xl sm:text-3xl font-bold tabular-nums">
-                                        <CountUp to={stat.value} />
-                                    </div>
-                                    <div className="mt-0.5 text-xs uppercase tracking-wide text-ink-400">
-                                        {stat.label}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
                 </Reveal>
 
                 {/* Category filter */}
                 {categories.length > 0 && (
-                    <div className="flex flex-wrap justify-center gap-2 mb-10">
+                    <div className="mb-8 flex flex-wrap gap-1">
                         {[ALL, ...categories].map(category => (
                             <button
                                 key={category}
                                 onClick={() => setActiveCategory(category)}
-                                className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-all ${
+                                aria-pressed={activeCategory === category}
+                                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                                     activeCategory === category
-                                        ? 'brand-gradient border-transparent text-white shadow-sm'
-                                        : 'bg-surface border-[var(--surface-line)] text-ink-600 hover:border-brand-300 hover:text-brand-700'
+                                        ? 'bg-ink-900 text-surface'
+                                        : 'text-ink-500 hover:bg-ink-100 hover:text-ink-900'
                                 }`}
                             >
                                 {category}
@@ -141,23 +122,13 @@ export const TemplatesSection = ({ onUse }: TemplatesSectionProps) => {
                 {isLoading && (
                     // Skeletons rather than a spinner: they reserve the real layout, so the
                     // section does not jump when the catalogue lands.
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
-                        {Array.from({ length: 6 }).map((_, i) => (
-                            <div key={i} className="rounded-xl border border-ink-200 bg-surface p-5">
-                                <div className="mb-3 h-4 w-1/2 animate-pulse rounded bg-ink-200" />
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+                        {Array.from({ length: INITIAL_SHOWN }).map((_, i) => (
+                            <div key={i} className="rounded-xl border border-line bg-surface p-5">
+                                <div className="mb-3 h-4 w-1/2 animate-pulse rounded bg-ink-100" />
                                 <div className="mb-2 h-3 w-full animate-pulse rounded bg-ink-100" />
-                                <div className="mb-2 h-3 w-5/6 animate-pulse rounded bg-ink-100" />
-                                <div className="mb-4 h-3 w-2/3 animate-pulse rounded bg-ink-100" />
-                                <div className="flex gap-1.5">
-                                    {[56, 72, 48].map(w => (
-                                        <div
-                                            key={w}
-                                            className="h-4 animate-pulse rounded bg-ink-100"
-                                            style={{ width: w }}
-                                        />
-                                    ))}
-                                </div>
-                                <div className="mt-5 h-9 w-full animate-pulse rounded-lg bg-ink-100" />
+                                <div className="h-3 w-2/3 animate-pulse rounded bg-ink-100" />
+                                <div className="mt-6 h-3 w-1/3 animate-pulse rounded bg-ink-100" />
                             </div>
                         ))}
                     </div>
@@ -171,80 +142,61 @@ export const TemplatesSection = ({ onUse }: TemplatesSectionProps) => {
                 )}
 
                 {!isLoading && !error && (
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {visible.map((template, i) => (
-                            <Reveal
-                                as="article"
-                                key={template.id}
-                                delay={Math.min(i, 5) * 70}
-                                className="group lift-card surface-card flex flex-col border rounded-xl p-5 hover:border-brand-300"
-                            >
-                                <div className="flex items-start justify-between gap-3 mb-2">
-                                    <h3 className="font-semibold text-ink-900 leading-snug">
-                                        {template.name}
-                                    </h3>
-                                    {template.featured && (
-                                        <span
-                                            className="flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-semibold uppercase tracking-wide"
-                                            title="A good place to start"
+                    <>
+                        {/* A name, what it models, its size, and the two things you can do with
+                            it. The table-name chips, relationship count and "Popular" badge it
+                            used to carry are all one click away in the preview. */}
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {visible.map(template => (
+                                <article
+                                    key={template.id}
+                                    className="flex flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-brand-300"
+                                >
+                                    <h3 className="font-semibold leading-snug text-ink-900">{template.name}</h3>
+                                    <p className="mt-1.5 line-clamp-2 flex-1 text-sm leading-relaxed text-ink-500">
+                                        {template.description}
+                                    </p>
+
+                                    <div className="mt-5 flex items-center gap-4 text-sm">
+                                        <span className="mr-auto text-xs tabular-nums text-ink-400">
+                                            {template.tableCount} tables
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => openPreview(template)}
+                                            className="font-medium text-ink-500 transition-colors hover:text-ink-900"
+                                            aria-label={`Preview the ${template.name} diagram`}
                                         >
-                                            <Star size={9} className="fill-amber-500 text-amber-500" />
-                                            Popular
-                                        </span>
-                                    )}
-                                </div>
+                                            Preview
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleUse(template)}
+                                            disabled={busyId !== null}
+                                            className="inline-flex items-center gap-1 font-semibold text-brand-700 transition-colors hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
+                                            aria-label={`Open the ${template.name} template`}
+                                        >
+                                            {busyId === template.id
+                                                ? <><Loader2 size={13} className="animate-spin" /> Opening</>
+                                                : <>Open <ArrowRight size={13} /></>}
+                                        </button>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
 
-                                <p className="text-sm text-ink-500 leading-relaxed flex-1">
-                                    {template.description}
-                                </p>
-
-                                <div className="flex items-center gap-4 mt-4 text-xs text-ink-500">
-                                    <span className="flex items-center gap-1.5">
-                                        <Table2 size={13} className="text-brand-500" />
-                                        {template.tableCount} tables
-                                    </span>
-                                    <span className="flex items-center gap-1.5">
-                                        <Share2 size={13} className="text-brand-500" />
-                                        {template.relationshipCount} relationships
-                                    </span>
-                                </div>
-
-                                {/* A glance at the actual table names, so the card is concrete. */}
-                                <div className="flex flex-wrap gap-1.5 mt-3">
-                                    {template.tables.slice(0, 4).map(table => (
-                                        <span key={table} className="px-2 py-0.5 rounded bg-ink-100 text-ink-600 text-[11px] font-mono transition-colors group-hover:bg-brand-50 group-hover:text-brand-700">
-                                            {table}
-                                        </span>
-                                    ))}
-                                    {template.tables.length > 4 && (
-                                        <span className="px-2 py-0.5 text-[11px] text-ink-400">
-                                            +{template.tables.length - 4} more
-                                        </span>
-                                    )}
-                                </div>
-
-                                <div className="flex items-center gap-2 mt-5">
-                                    <button
-                                        onClick={() => handleUse(template)}
-                                        disabled={busyId !== null}
-                                        className="brand-gradient brand-gradient-hover flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold transition-all"
-                                    >
-                                        {busyId === template.id
-                                            ? <><Loader2 size={14} className="animate-spin" /> Opening...</>
-                                            : <>Use template <ArrowRight size={14} /></>}
-                                    </button>
-                                    <button
-                                        onClick={() => openPreview(template)}
-                                        className="px-3 py-2 rounded-lg border border-ink-300 text-ink-600 hover:border-brand-400 hover:text-brand-700 transition-colors"
-                                        title={`Preview the ${template.name} diagram`}
-                                        aria-label={`Preview the ${template.name} diagram`}
-                                    >
-                                        <Eye size={15} />
-                                    </button>
-                                </div>
-                            </Reveal>
-                        ))}
-                    </div>
+                        {isCut && (
+                            <div className="mt-8">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowAll(true)}
+                                    className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
+                                >
+                                    Show all {filtered.length} templates
+                                </button>
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
 

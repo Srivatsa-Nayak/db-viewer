@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {
-    KeyRound, Link2, Check, X, Search, Trash2, StickyNote, Plus, Share2,
+    KeyRound, Link2, Check, X, Trash2, Plus, Share2,
     FileCode2, GitBranch, Table2, Image as ImageIcon, Lock, Database,
 } from 'lucide-react';
 
@@ -277,43 +277,6 @@ export const DemoSchemaEdit = () => (
     </Stage>
 );
 
-/** Data editing: one cell, changed in place. */
-export const DemoDataEdit = () => (
-    <Stage>
-        <div
-            className="absolute overflow-hidden rounded-lg border border-[var(--surface-line)] bg-surface shadow-glow-sm"
-            style={{ left: px(18), top: py(16), width: px(224) }}
-        >
-            <div className="grid grid-cols-3 border-b border-[var(--surface-line)] bg-ink-50 px-2 py-1 text-[7px] font-semibold text-ink-500">
-                <span>id</span><span>city</span><span>orders</span>
-            </div>
-            {[
-                { id: '1', city: 'Bengaluru', orders: '7' },
-                { id: '2', city: 'Lisbon', orders: '12' },
-                { id: '3', city: 'Tallinn', orders: '4' },
-            ].map((row, i) => (
-                <div key={row.id} className="grid grid-cols-3 items-center px-2 py-1 font-mono text-[7.5px] text-ink-700">
-                    <span>{row.id}</span>
-                    {i === 1 ? (
-                        <span className="relative -ml-1 flex h-[14px] items-center rounded border border-brand-400 bg-surface px-1">
-                            <span className="fx fx-swap-out" style={delay(700)}>Lisbon</span>
-                            <span className="fx fx-swap-in absolute left-1" style={delay(700)}>Porto</span>
-                            <span className="fx fx-caret absolute right-1 h-2 w-px bg-brand-600" style={delay(300)} />
-                        </span>
-                    ) : (
-                        <span>{row.city}</span>
-                    )}
-                    <span>{row.orders}</span>
-                </div>
-            ))}
-        </div>
-        <Chip tone="success" className="fx fx-in -translate-x-1/2 whitespace-nowrap" style={{ ...delay(1200), left: '50%', top: py(122) } as React.CSSProperties}>
-            <Check size={8} /> UPDATE … WHERE id = 2
-        </Chip>
-    </Stage>
-);
-
-/** A delete that is refused, and says by what. */
 export const DemoSafeDelete = () => (
     <Stage>
         <MiniTable
@@ -340,127 +303,6 @@ export const DemoSafeDelete = () => (
         <Chip tone="error" className="fx fx-in -translate-x-1/2 justify-center whitespace-nowrap" style={{ ...delay(900), left: '50%', top: py(122) } as React.CSSProperties}>
             <X size={8} /> refused — orders still points at it
         </Chip>
-    </Stage>
-);
-
-/** Search: one table found, everything else turned down. */
-export const DemoSearch = () => (
-    <Stage>
-        <div
-            className="absolute z-10 flex items-center gap-1 rounded-md border border-[var(--surface-line)] bg-surface px-1.5 py-1 shadow-glow-sm"
-            style={{ left: px(66), top: py(8), width: px(128) }}
-        >
-            <Search size={8} className="shrink-0 text-ink-400" />
-            <span className="font-mono text-[7.5px] text-ink-800">order</span>
-            <span className="fx fx-caret h-2 w-px bg-brand-600" style={delay(200)} />
-            <span className="ml-auto text-[6.5px] text-ink-500">Ctrl+F</span>
-        </div>
-
-        {[
-            { name: 'customers', x: 10, y: 44, dim: true },
-            { name: 'products', x: 10, y: 100, dim: true },
-            { name: 'orders', x: 100, y: 62, dim: false },
-            { name: 'reviews', x: 190, y: 100, dim: true },
-        ].map(table => (
-            <MiniTable
-                key={table.name}
-                name={table.name}
-                className={table.dim ? 'fx fx-out' : 'ring-2 ring-brand-500 ring-offset-1'}
-                style={{
-                    ...box(table.x, table.y, 62),
-                    ...(table.dim ? delay(600) : {}),
-                } as React.CSSProperties}
-                columns={[{ name: 'id', type: 'int', pk: true }]}
-            />
-        ))}
-    </Stage>
-);
-
-const ISOLATION_FILES = ['billing.sql', 'analytics.sql'];
-
-/** The file tabs, with one of them open. Module scope, so hovering never remounts them. */
-const IsolationTabs = ({ active, className, style }: {
-    active: number; className: string; style: React.CSSProperties;
-}) => (
-    <div className={`absolute flex gap-1 ${className}`} style={style}>
-        {ISOLATION_FILES.map((file, i) => (
-            <span
-                key={file}
-                className={`flex-1 rounded-t-md border-x border-t px-1.5 py-1 text-center font-mono text-[7px] ${
-                    i === active
-                        ? 'border-[var(--surface-line)] bg-surface text-ink-800'
-                        : 'border-transparent bg-ink-100 text-ink-500'
-                }`}
-            >
-                {file}
-            </span>
-        ))}
-    </div>
-);
-
-const ISOLATION_TABS_AT: React.CSSProperties = { left: px(40), top: py(10), width: px(180) };
-
-/**
- * Isolation: the same table name in two files, never colliding.
- *
- * Both halves of the scene switch together. The tab strip used to be static while the table
- * under it changed, so for half of every loop the scene showed `billing.sql` above the analytics
- * table's columns — which argues the opposite of the point being made.
- */
-export const DemoIsolation = () => (
-    <Stage>
-        <IsolationTabs active={0} className="fx fx-swap-out" style={{ ...ISOLATION_TABS_AT, ...delay(400) } as React.CSSProperties} />
-        <IsolationTabs active={1} className="fx fx-swap-in" style={{ ...ISOLATION_TABS_AT, ...delay(400) } as React.CSSProperties} />
-
-        {/* Two tables called `users`, in the same place, one per file. */}
-        <MiniTable
-            name="users"
-            className="fx fx-swap-out"
-            style={{ ...box(78, 40, 104), ...delay(400) } as React.CSSProperties}
-            columns={[
-                { name: 'id', type: 'int', pk: true },
-                { name: 'plan', type: 'varchar' },
-                { name: 'renews_on', type: 'date' },
-            ]}
-        />
-        <MiniTable
-            name="users"
-            className="fx fx-swap-in"
-            style={{ ...box(78, 40, 104), ...delay(400) } as React.CSSProperties}
-            columns={[
-                { name: 'id', type: 'int', pk: true },
-                { name: 'event', type: 'varchar' },
-                { name: 'seen_at', type: 'timestamp' },
-            ]}
-        />
-
-        <Chip tone="brand" className="fx fx-in -translate-x-1/2 whitespace-nowrap" style={{ ...delay(1200), left: '50%', top: py(124) } as React.CSSProperties}>
-            same name, different database
-        </Chip>
-    </Stage>
-);
-
-/** Notes: a to-do stuck to a table, ticked off later. */
-export const DemoNotes = () => (
-    <Stage>
-        <MiniTable
-            name="invoices" style={box(12, 34, 86)}
-            headerExtra={<StickyNote size={7} className="ml-auto shrink-0 text-ink-400" />}
-            columns={[{ name: 'id', type: 'int', pk: true }, { name: 'total', type: 'decimal' }]}
-        />
-        <div className="absolute space-y-1.5" style={{ left: px(126), top: py(26), width: px(120) }}>
-            <div className="flex items-start gap-1 rounded border border-[var(--surface-line)] bg-surface p-1.5 shadow-glow-sm">
-                <span className="fx fx-fade mt-px flex h-2 w-2 shrink-0 items-center justify-center rounded-[2px] border border-ink-300 bg-brand-600" style={delay(1300)}>
-                    <Check size={5} strokeWidth={4} className="text-white" />
-                </span>
-                <span className="text-[7px] leading-tight text-ink-600">add a tax column</span>
-            </div>
-            <div className="flex items-start gap-1 rounded border border-[var(--surface-line)] bg-surface p-1.5 shadow-glow-sm">
-                <span className="mt-px h-2 w-2 shrink-0 rounded-[2px] border border-ink-300" />
-                <span className="text-[7px] leading-tight text-ink-600">confirm the currency column</span>
-            </div>
-        </div>
-        <Pointer className="fx fx-press" style={{ ...delay(700), left: px(128), top: py(30) } as React.CSSProperties} />
     </Stage>
 );
 
@@ -549,11 +391,7 @@ export const FEATURE_DEMOS = {
     relationships: DemoRelationships,
     import: DemoImport,
     schemaEdit: DemoSchemaEdit,
-    dataEdit: DemoDataEdit,
     safeDelete: DemoSafeDelete,
-    search: DemoSearch,
-    isolation: DemoIsolation,
-    notes: DemoNotes,
     export: DemoExport,
     share: DemoShare,
 } as const;

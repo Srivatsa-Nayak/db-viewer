@@ -690,8 +690,8 @@ const TableNode = ({ data }: { data: TableNodeData }) => {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); void openData(); }}
-            className="flex w-full items-center gap-1 px-2.5 py-1 text-[9px] font-semibold
-                       uppercase tracking-wide text-ink-500 transition-colors hover:bg-ink-100"
+            className="flex w-full items-center gap-1 px-2.5 py-1 text-[10px] font-medium
+                       text-ink-500 transition-colors hover:bg-ink-100"
             aria-expanded={isDataOpen}
             aria-label={`${isDataOpen ? 'Hide' : 'Show'} sample rows for ${data.label}`}
           >

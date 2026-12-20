@@ -2,9 +2,10 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Database, FileCode2, RotateCcw, MousePointer2 } from 'lucide-react';
+import { FileCode2, RotateCcw, MousePointer2 } from 'lucide-react';
 import { DemoRelationship, DemoTable } from './DemoCanvas';
 import { HeroDiagram } from './HeroDiagram';
+import { LogoMark } from '@/components/ui/LogoMark';
 
 /**
  * The hero: a .sql file becoming a diagram, then handing you the diagram.
@@ -29,10 +30,23 @@ const DemoCanvas = dynamic(() => import('./DemoCanvas').then(m => m.DemoCanvas),
     loading: () => <HeroDiagram />,
 });
 
+/**
+ * Six tables laid out the way the editor's Tidy layout would: a referenced table to the left of
+ * everything that references it. A hero that showed four boxes in a square was a picture of a
+ * diagram; this is the shape a real schema takes once its keys are read back.
+ */
 const TABLES: DemoTable[] = [
     {
+        name: 'categories',
+        position: { x: 0, y: 10 },
+        columns: [
+            { name: 'id', type: 'INT', pk: true },
+            { name: 'name', type: 'VARCHAR' },
+        ],
+    },
+    {
         name: 'customers',
-        position: { x: 0, y: 0 },
+        position: { x: 0, y: 170 },
         columns: [
             { name: 'id', type: 'INT', pk: true },
             { name: 'email', type: 'VARCHAR' },
@@ -41,16 +55,17 @@ const TABLES: DemoTable[] = [
     },
     {
         name: 'products',
-        position: { x: 0, y: 150 },
+        position: { x: 270, y: 0 },
         columns: [
             { name: 'id', type: 'INT', pk: true },
+            { name: 'category_id', type: 'INT', fk: true },
             { name: 'title', type: 'VARCHAR' },
             { name: 'price', type: 'DECIMAL' },
         ],
     },
     {
         name: 'orders',
-        position: { x: 250, y: 20 },
+        position: { x: 270, y: 180 },
         columns: [
             { name: 'id', type: 'INT', pk: true },
             { name: 'customer_id', type: 'INT', fk: true },
@@ -59,19 +74,33 @@ const TABLES: DemoTable[] = [
     },
     {
         name: 'order_items',
-        position: { x: 250, y: 155 },
+        position: { x: 540, y: 40 },
         columns: [
             { name: 'id', type: 'INT', pk: true },
             { name: 'order_id', type: 'INT', fk: true },
             { name: 'product_id', type: 'INT', fk: true },
+            { name: 'quantity', type: 'INT' },
+        ],
+    },
+    {
+        name: 'reviews',
+        position: { x: 540, y: 210 },
+        columns: [
+            { name: 'id', type: 'INT', pk: true },
+            { name: 'product_id', type: 'INT', fk: true },
+            { name: 'customer_id', type: 'INT', fk: true },
+            { name: 'rating', type: 'INT' },
         ],
     },
 ];
 
 const RELATIONSHIPS: DemoRelationship[] = [
+    { from: 'products', fromColumn: 'category_id', to: 'categories', toColumn: 'id' },
     { from: 'orders', fromColumn: 'customer_id', to: 'customers', toColumn: 'id' },
     { from: 'order_items', fromColumn: 'order_id', to: 'orders', toColumn: 'id' },
     { from: 'order_items', fromColumn: 'product_id', to: 'products', toColumn: 'id' },
+    { from: 'reviews', fromColumn: 'product_id', to: 'products', toColumn: 'id' },
+    { from: 'reviews', fromColumn: 'customer_id', to: 'customers', toColumn: 'id' },
 ];
 
 /** The script, as the reader watches it arrive. Kept short enough to read in the time it plays. */
@@ -125,83 +154,106 @@ export const HeroCanvas = () => {
 
     return (
         <div className="relative">
-            {/* The frame. The editor's own bar — logo mark, then the open file as a breadcrumb —
-                and a status line are enough to say "this is the editor" without drawing a fake
-                editor around it. */}
-            <div className="surface-card overflow-hidden rounded-2xl border shadow-glow-lg">
+            {/* The frame is the editor's own shell at a glance — app bar, file rail, canvas — so
+                the hero reads as the product rather than as an illustration of it. Only the
+                canvas is live; the chrome around it is static, and says nothing it cannot do. */}
+            <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-glow-lg">
                 <div className="flex h-10 items-center gap-1.5 border-b border-line bg-surface px-3">
                     <span className="brand-gradient flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px]">
-                        <Database size={11} className="text-white" />
+                        <LogoMark size={11} className="text-white" />
                     </span>
                     <span className="select-none text-ink-300" aria-hidden="true">/</span>
                     <FileCode2 size={12} className="shrink-0 text-ink-400" />
                     <span className="truncate font-mono text-[11.5px] text-ink-800">example-store.sql</span>
+                    <span aria-hidden className="ml-4 hidden items-center gap-4 text-[11px] text-ink-500 md:flex">
+                        <span>File</span>
+                        <span>Share</span>
+                    </span>
                     <span className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap pl-2 text-[10.5px] text-ink-500">
-                        <span className="relative flex h-1.5 w-1.5">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                        </span>
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                         read from a live database
                     </span>
                 </div>
 
-                <div className="demo-canvas relative h-[300px] sm:h-[330px]">
-                    <DemoCanvas
-                        key={run}
-                        tables={TABLES}
-                        relationships={RELATIONSHIPS}
-                        bloomStep={BLOOM_STEP}
-                        edgeDelay={EDGE_DELAY}
-                        className="h-full w-full"
-                        ariaLabel="An example schema: customers, orders, order items and products, with the foreign keys between them"
-                    />
-
-                    {/* The script, laid over the canvas it is about to become. Pointer-events off
-                        so it never stands between the reader and a table. */}
-                    <div
-                        aria-hidden
-                        className={`pointer-events-none absolute inset-0 flex items-center justify-center p-4 transition-opacity duration-500 ${
-                            phase === 'script' ? 'opacity-100' : 'opacity-0'
-                        }`}
-                    >
-                        <pre className="max-w-full overflow-hidden rounded-xl border border-[var(--surface-line)] bg-surface/95 p-3 text-[10.5px] leading-[1.55] shadow-glow-md backdrop-blur-sm">
-                            {/* Keyed by position: the script legitimately contains the same line
-                                twice (`);` closes both tables), and keying by content silently
-                                drops the duplicate. */}
-                            {SQL_LINES.map((line, index) => (
-                                <span
-                                    key={index}
-                                    className="hero-label block whitespace-pre font-mono text-ink-700"
-                                    style={{ animationDelay: `${index * LINE_STEP}ms` }}
+                <div className="flex">
+                    {/* The explorer, as it lists this file. Desktop only: on a phone it would
+                        take a third of a canvas that is already small. */}
+                    <aside aria-hidden className="hidden w-44 shrink-0 border-r border-line bg-surface md:block">
+                        <p className="px-3 pb-1.5 pt-3 text-[11px] font-semibold text-ink-700">Tables</p>
+                        <ul className="px-1.5">
+                            {TABLES.map(table => (
+                                <li
+                                    key={table.name}
+                                    className="flex items-center justify-between rounded-md px-1.5 py-1 font-mono text-[10.5px] text-ink-600"
                                 >
-                                    {line}
-                                </span>
+                                    <span className="truncate">{table.name}</span>
+                                    <span className="tabular-nums text-ink-400">{table.columns.length}</span>
+                                </li>
                             ))}
-                        </pre>
-                    </div>
+                        </ul>
+                        <p className="mt-3 border-t border-line px-3 pt-2.5 text-[10.5px] leading-snug text-ink-400">
+                            6 tables, 6 foreign keys
+                        </p>
+                    </aside>
 
-                    {/* Only once the diagram has settled, and only then: an invitation to touch it
-                        while it is still assembling would be an invitation to interrupt it. */}
-                    <div
-                        className={`pointer-events-none absolute inset-x-0 bottom-2 flex justify-center transition-opacity duration-500 ${
-                            phase === 'ready' ? 'opacity-100' : 'opacity-0'
-                        }`}
-                    >
-                        <span className="flex items-center gap-1.5 rounded-full border border-[var(--surface-line)] bg-surface/90 px-3 py-1 text-[10.5px] font-medium text-ink-600 shadow-sm backdrop-blur-sm">
-                            <MousePointer2 size={11} className="text-brand-600" />
-                            Drag a table — this canvas is real
-                        </span>
+                    <div className="demo-canvas relative h-[320px] min-w-0 flex-1 sm:h-[400px] lg:h-[440px]">
+                        <DemoCanvas
+                            key={run}
+                            tables={TABLES}
+                            relationships={RELATIONSHIPS}
+                            bloomStep={BLOOM_STEP}
+                            edgeDelay={EDGE_DELAY}
+                            className="h-full w-full"
+                            ariaLabel="An example schema: categories, customers, products, orders, order items and reviews, with the foreign keys between them"
+                        />
+
+                        {/* The script, laid over the canvas it is about to become. Pointer-events off
+                            so it never stands between the reader and a table. */}
+                        <div
+                            aria-hidden
+                            className={`pointer-events-none absolute inset-0 flex items-center justify-center p-4 transition-opacity duration-500 ${
+                                phase === 'script' ? 'opacity-100' : 'opacity-0'
+                            }`}
+                        >
+                            <pre className="max-w-full overflow-hidden rounded-lg border border-line bg-surface/95 px-4 py-3 text-[11px] leading-[1.6] shadow-glow-md backdrop-blur-sm sm:text-[12px]">
+                                {/* Keyed by position: the script legitimately contains the same line
+                                    twice (`);` closes both tables), and keying by content silently
+                                    drops the duplicate. */}
+                                {SQL_LINES.map((line, index) => (
+                                    <span
+                                        key={index}
+                                        className="hero-label block whitespace-pre font-mono text-ink-700"
+                                        style={{ animationDelay: `${index * LINE_STEP}ms` }}
+                                    >
+                                        {line}
+                                    </span>
+                                ))}
+                            </pre>
+                        </div>
+
+                        {/* Only once the diagram has settled, and only then: an invitation to touch it
+                            while it is still assembling would be an invitation to interrupt it. */}
+                        <div
+                            className={`pointer-events-none absolute inset-x-0 bottom-3 flex justify-center transition-opacity duration-500 ${
+                                phase === 'ready' ? 'opacity-100' : 'opacity-0'
+                            }`}
+                        >
+                            <span className="flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 py-1 text-[11px] font-medium text-ink-600 shadow-sm backdrop-blur-sm">
+                                <MousePointer2 size={11} className="text-brand-600" />
+                                Drag a table. This canvas is real.
+                            </span>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={replay}
+                            className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-600 shadow-sm transition-colors hover:border-brand-300 hover:text-brand-700"
+                        >
+                            <RotateCcw size={11} /> Replay
+                        </button>
                     </div>
                 </div>
             </div>
-
-            <button
-                type="button"
-                onClick={replay}
-                className="absolute -bottom-3 right-3 flex items-center gap-1.5 rounded-full border border-[var(--surface-line)] bg-surface px-3 py-1.5 text-[11px] font-medium text-ink-600 shadow-glow-sm transition-colors hover:border-brand-300 hover:text-brand-700"
-            >
-                <RotateCcw size={11} /> Replay
-            </button>
         </div>
     );
 };

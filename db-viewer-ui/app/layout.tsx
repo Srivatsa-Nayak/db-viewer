@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Geist_Mono } from "next/font/google";
+import { Inter, Geist_Mono, Archivo } from "next/font/google";
 import { themeBootstrapScript } from "@/services/theme";
 import { ServerWakeNotice } from "@/components/ui/ServerWakeNotice";
 import { SITE_URL } from "@/services/site";
@@ -18,6 +18,17 @@ const inter = Inter({
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
+  display: "swap",
+});
+
+/** The landing page's headline face, and nothing else. Archivo is a grotesque with a width axis,
+ *  set expanded (`.font-heading` in globals.css) so a headline reads as a title block on a
+ *  drawing sheet and is unmistakably not the UI face beside it. The editor never uses it: there
+ *  every word is a label, and labels stay in Inter. */
+const archivo = Archivo({
+  subsets: ["latin"],
+  variable: "--font-archivo",
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -63,7 +74,7 @@ export default function RootLayout({
   return (
     /* suppressHydrationWarning: the script below writes data-theme onto this element
        before React hydrates, so the client markup legitimately differs from the server's. */
-    <html lang="en" className={`${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${geistMono.variable} ${archivo.variable}`} suppressHydrationWarning>
       <head>
         {/* Blocking, and first: the theme has to be on the element before anything paints,
             or a dark-mode user gets a white flash on every page load. */}
