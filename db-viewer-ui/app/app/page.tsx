@@ -721,30 +721,39 @@ export default function Home() {
     /**
      * Opens a starter template as a new file, from the editor's start screen.
      *
-     * The same three calls the landing page makes (bind, apply, name), but the result is added
+     * The same three calls the landing page makes (apply, read, name), but the result is added
      * to the open files directly rather than handed over through the stored session, because
-     * this page is already the editor. A template that fails leaves nothing behind: its half-made
-     * workspace is deleted and the client is pointed back at whatever was active.
+     * this page is already the editor.
+     *
+     * **Every call names its workspace explicitly**, and the client's global binding is not
+     * touched until the file is ready. On a cold backend this takes half a minute, and in that
+     * time the File menu, the explorer and signing in (which re-runs `restoreOpenFiles` and
+     * rebinds the client once per file) all stay usable. Bound globally, a request still in
+     * flight followed whichever of them moved the binding: the schema was read from another
+     * file and that file was renamed after the template. For the same reason the file is only
+     * appended if a restore has not listed it already, and a failure deletes the template's own
+     * half-made workspace — never the bound one.
      */
     const handleOpenTemplate = async (template: SchemaTemplate) => {
-        const previousId = activeWorkspaceIdRef.current;
         const workspaceId = newWorkspaceId();
         const fileName = `${template.id}.sql`;
         setOpeningTemplateId(template.id);
-        setActiveWorkspace(workspaceId);
         try {
-            await dbService.applyTemplate(template.id);
+            await dbService.applyTemplate(template.id, workspaceId);
             const [schema] = await Promise.all([
-                dbService.getSchema(),
-                dbService.setWorkspaceName(fileName),
+                dbService.getSchemaOf(workspaceId),
+                dbService.setWorkspaceName(fileName, workspaceId),
             ]);
-            setWorkspaces(prev => [...prev, transformSchemaToWorkspace(
+            const opened = transformSchemaToWorkspace(
                 schema.tables, schema.relationships, fileName, workspaceId, false
-            )]);
+            );
+            setWorkspaces(prev => prev.some(w => w.id === workspaceId)
+                ? prev.map(w => w.id === workspaceId ? opened : w)
+                : [...prev, opened]);
+            // Binds the client too, through the effect on the active id.
             setActiveWorkspaceId(workspaceId);
         } catch (err: unknown) {
-            await dbService.deleteWorkspace().catch(() => {});
-            setActiveWorkspace(previousId);
+            await dbService.deleteWorkspace(workspaceId).catch(() => {});
             setNotice({
                 isOpen: true, severity: 'error', title: 'Could not open that template',
                 message: errorMessage(err) || `"${template.name}" could not be created.`,

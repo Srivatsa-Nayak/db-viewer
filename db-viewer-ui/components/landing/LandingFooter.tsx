@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { API_URL, dbService } from '@/services/api';
 import { LogoMark } from '@/components/ui/LogoMark';
@@ -66,9 +66,28 @@ const Cell = ({ label, children, className = '' }: {
     </div>
 );
 
+/** The year never changes while the page is open, so there is nothing to subscribe to. */
+const subscribeToNothing = () => () => {};
+
+/**
+ * The current year in the browser, and none on the server.
+ *
+ * The landing page is prerendered once, at build time, so a year computed during render is the
+ * build's year in the HTML and today's in the browser — from the first of January until the
+ * next deploy, every visit would fail hydration and re-render the page. `useSyncExternalStore`
+ * hydrates with the server snapshot (no year) and then renders the client's, which React
+ * treats as an update rather than a mismatch.
+ */
+const useCurrentYear = () => useSyncExternalStore(
+    subscribeToNothing,
+    () => new Date().getFullYear(),
+    () => null,
+);
+
 export const LandingFooter = () => {
     /** `undefined` while asking, `null` when the backend could not say. */
     const [version, setVersion] = useState<string | null | undefined>(undefined);
+    const year = useCurrentYear();
 
     useEffect(() => {
         let cancelled = false;
@@ -129,7 +148,7 @@ export const LandingFooter = () => {
                             : <span className="font-mono text-[13px]">{version ? `v${version}` : 'Unavailable'}</span>}
                     </Cell>
                     <Cell label="Copyright" className="col-span-2 border-t border-line sm:col-span-1 sm:border-t-0">
-                        © {new Date().getFullYear()}
+                        © {year}
                     </Cell>
                 </dl>
             </div>

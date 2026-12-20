@@ -205,9 +205,14 @@ export const dbService = {
         return res.data;
     },
 
-    /** Creates the template's tables in the workspace the client is currently bound to. */
-    applyTemplate: async (id: string) => {
-        const res = await api.post(`/templates/${encodeURIComponent(id)}/apply`);
+    /**
+     * Creates the template's tables in the workspace the client is bound to, or in `workspaceId`
+     * when given. Pass it whenever there is an await between choosing the workspace and this
+     * call: the binding is module-global, and anything that runs in between can move it.
+     */
+    applyTemplate: async (id: string, workspaceId?: string) => {
+        const res = await api.post(`/templates/${encodeURIComponent(id)}/apply`, undefined,
+            workspaceId ? { headers: { 'X-Workspace-Id': workspaceId } } : undefined);
         return res.data;
     },
 
@@ -270,9 +275,10 @@ export const dbService = {
      * Fire-and-forget on purpose: a file without a stored name still opens, and failing the
      * creation of a file because its label did not save would be the worse outcome.
      */
-    setWorkspaceName: async (name: string): Promise<void> => {
+    setWorkspaceName: async (name: string, workspaceId?: string): Promise<void> => {
         try {
-            await api.post('/workspace/name', { name });
+            await api.post('/workspace/name', { name },
+                workspaceId ? { headers: { 'X-Workspace-Id': workspaceId } } : undefined);
         } catch (e) {
             console.error('Could not record the file name', e);
         }
@@ -408,8 +414,10 @@ export const dbService = {
      * Discards the active workspace's database entirely (file on SQLite, schema on
      * MySQL). Used when a file is closed so its tables cannot resurface later.
      */
-    async deleteWorkspace() {
-        const response = await api.delete('/workspace');
+    /** Deletes the bound workspace, or `workspaceId` when given (see `applyTemplate`). */
+    async deleteWorkspace(workspaceId?: string) {
+        const response = await api.delete('/workspace',
+            workspaceId ? { headers: { 'X-Workspace-Id': workspaceId } } : undefined);
         return response.data;
     },
 
