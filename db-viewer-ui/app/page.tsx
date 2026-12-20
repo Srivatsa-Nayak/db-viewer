@@ -3,15 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-    ArrowRight, Upload, LayoutTemplate, KeyRound, Lock, Trash2,
-} from "lucide-react";
+import { KeyRound, Lock, Trash2 } from "lucide-react";
 
 import dynamic from "next/dynamic";
 
 import { LandingNav } from "@/components/landing/LandingNav";
 import { HeroCanvas } from "@/components/landing/HeroCanvas";
-import { HowItWorks } from "@/components/landing/HowItWorks";
 import { FeaturesSection } from "@/components/landing/FeaturesSection";
 import { TemplatesSection } from "@/components/landing/TemplatesSection";
 import { Reveal } from "@/components/landing/Reveal";
@@ -132,9 +129,8 @@ export default function LandingPage() {
 
                         <div className="lg:pb-2">
                             <p className="max-w-md text-[17px] leading-relaxed text-ink-600">
-                                Import a CSV, a SQL dump or a DBML file. It becomes a real database,
-                                drawn as an entity-relationship diagram. Change a column on the
-                                canvas and the database changes with it.
+                                Import a CSV, SQL dump or DBML file. It becomes a real database,
+                                drawn as a diagram, and every change on the canvas runs against it.
                             </p>
 
                             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -163,90 +159,50 @@ export default function LandingPage() {
 
                     {/* The objection a database tool has to answer before anything else, and it
                         is not "does it work" — it is "what are you asking for access to".
-                        Answered directly under the product rather than buried in a security page,
-                        because an engineer who has not had it answered does not scroll. */}
-                    <ul className="mt-10 grid gap-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-line">
+                        Answered directly under the product, in a line rather than a block. */}
+                    <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink-600">
                         {[
-                            {
-                                icon: KeyRound,
-                                title: 'No credentials',
-                                body: 'You hand it a file, never a connection string. It never reaches your database.',
-                            },
-                            {
-                                icon: Lock,
-                                title: 'Isolated per file',
-                                body: 'Each file gets a private database of its own. Other sessions are refused it.',
-                            },
-                            {
-                                icon: Trash2,
-                                title: 'Gone when you say',
-                                body: 'One click deletes a file and its database outright. Nothing is kept back.',
-                            },
-                        ].map(({ icon: Icon, title, body }) => (
-                            <li key={title} className="flex gap-3 sm:px-6 sm:first:pl-0 sm:last:pr-0">
-                                <Icon size={16} className="mt-0.5 shrink-0 text-brand-600" />
-                                <span className="min-w-0">
-                                    <span className="block text-sm font-semibold text-ink-900">{title}</span>
-                                    <span className="mt-1 block text-sm leading-snug text-ink-500">{body}</span>
-                                </span>
+                            { icon: KeyRound, text: 'Never asks for a connection string' },
+                            { icon: Lock, text: 'Each file is its own private database' },
+                            { icon: Trash2, text: 'Delete a file and its data is gone' },
+                        ].map(({ icon: Icon, text }) => (
+                            <li key={text} className="flex items-center gap-2">
+                                <Icon size={15} className="shrink-0 text-brand-600" />
+                                {text}
                             </li>
                         ))}
                     </ul>
                 </div>
             </section>
 
-            <HowItWorks />
-
             <FeaturesSection />
 
             <TemplatesSection onUse={handleUseTemplate} />
 
             {/* ── Closing call to action ───────────────────────────────────────── */}
-            {/* Back on the drafting sheet the page opened on, so the last thing read is the same
-                ground as the first. Two ways in, named for what they do. */}
-            <section className="drafting-ground border-t border-line px-6 py-20 sm:py-28">
-                <Reveal className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center lg:gap-16">
-                    <div>
-                        <h2 className="font-heading text-4xl font-bold leading-[1.05] text-ink-900 sm:text-5xl">
-                            Open a file and start looking around.
-                        </h2>
-                        <p className="mt-5 max-w-lg leading-relaxed text-ink-600">
-                            Nothing to install and no connection string. Importing, editing and
-                            exploring are free without an account; you only need one to export,
-                            share a link, run SQL or ask the assistant.
-                        </p>
-                    </div>
-
-                    <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-glow-md">
+            {/* Back on the drafting sheet the page opened on, with the same two ways in as the
+                hero and nothing else. */}
+            <section className="drafting-ground border-t border-line py-24 sm:py-32">
+                <Reveal className="mx-auto max-w-6xl px-6">
+                    <h2 className="max-w-2xl font-heading text-4xl font-bold leading-[1.05] text-ink-900 sm:text-5xl">
+                        Open a file and start looking around.
+                    </h2>
+                    <p className="mt-5 max-w-lg leading-relaxed text-ink-600">
+                        Free without an account. You only need one to export, share a link, run SQL
+                        or ask the assistant.
+                    </p>
+                    <div className="mt-8 flex flex-wrap items-center gap-3">
                         <Link
                             href="/app"
-                            className="group flex items-center gap-4 p-5 transition-colors hover:bg-brand-50"
+                            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-glow-sm transition-colors hover:bg-brand-700"
                         >
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
-                                <Upload size={18} />
-                            </span>
-                            <span className="min-w-0 flex-1">
-                                <span className="block font-semibold text-ink-900">Import your own file</span>
-                                <span className="mt-0.5 block text-sm text-ink-500">
-                                    A .sql dump, a .csv or a .dbml file.
-                                </span>
-                            </span>
-                            <ArrowRight size={17} className="shrink-0 text-ink-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600" />
+                            Open the editor
                         </Link>
                         <a
                             href="#templates"
-                            className="group flex items-center gap-4 p-5 transition-colors hover:bg-brand-50"
+                            className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
                         >
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-brand-600">
-                                <LayoutTemplate size={18} />
-                            </span>
-                            <span className="min-w-0 flex-1">
-                                <span className="block font-semibold text-ink-900">Start from a template</span>
-                                <span className="mt-0.5 block text-sm text-ink-500">
-                                    Ready-made schemas, with sample rows.
-                                </span>
-                            </span>
-                            <ArrowRight size={17} className="shrink-0 text-ink-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600" />
+                            Start from a template
                         </a>
                     </div>
                 </Reveal>

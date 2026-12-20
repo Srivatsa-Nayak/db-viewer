@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Github } from 'lucide-react';
 import { API_URL, dbService } from '@/services/api';
 import { LogoMark } from '@/components/ui/LogoMark';
 
@@ -15,8 +14,8 @@ import { LogoMark } from '@/components/ui/LogoMark';
  * is read from the running backend (`GET /version`, the same call the editor's Info dialog
  * makes), so it cannot fall behind a release the way a typed-in number would.
  *
- * Above it, the ordinary furniture: what the product is, the way in, and three short columns of
- * links, each of which goes somewhere that exists.
+ * Above it, the ordinary furniture: what the product is and three short columns of links, each
+ * of which goes somewhere that exists. No buttons — the closing section directly above has them.
  */
 
 const COLUMNS: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
@@ -92,22 +91,6 @@ export const LandingFooter = () => {
                             Turn a SQL dump, CSV or DBML file into an entity-relationship diagram
                             that is backed by a real database, and edit it on the canvas.
                         </p>
-                        <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                            <Link
-                                href="/app"
-                                className="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-                            >
-                                Open the editor
-                            </Link>
-                            <a
-                                href="https://github.com/Srivatsa-Nayak"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
-                            >
-                                <Github size={15} /> GitHub
-                            </a>
-                        </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
