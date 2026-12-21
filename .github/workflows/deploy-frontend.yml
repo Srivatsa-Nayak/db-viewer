@@ -44,9 +44,13 @@ jobs:
           cp -r public .next/standalone/public
           cp -r .next/static .next/standalone/.next/static
 
+      # clean: wipe wwwroot before unpacking. Without it the files of every earlier deploy
+      # stay behind, including .next/server/route-cache, which the running server writes.
+      # Its keys don't change between builds, so a new build kept serving the old pages.
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
         with:
           app-name: db-viewer-ui-srivatsa
           publish-profile: ${{ secrets.AZURE_FRONTEND_PUBLISH_PROFILE }}
           package: db-viewer-ui/.next/standalone
+          clean: true
