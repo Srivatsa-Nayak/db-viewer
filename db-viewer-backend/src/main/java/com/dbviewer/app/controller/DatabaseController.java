@@ -63,7 +63,8 @@ public class DatabaseController {
 
     @GetMapping("/version")
     @Operation(summary = "Application Version",
-            description = "Returns the version declared in pom.xml. Displayed in the UI's info modal.")
+            description = "Returns the version declared in pom.xml. Displayed in the UI's info modal "
+                    + "and in the landing page footer.")
     public ResponseEntity<Map<String, String>> version() {
         return ResponseEntity.ok(Map.of("version", appVersion));
     }
